@@ -1,0 +1,54 @@
+name: Update Profile Stats
+
+on:
+  # Regenerate self-hosted stats assets once a day
+  schedule:
+    - cron: "0 6 * * *"
+
+  # Allow manual triggers
+  workflow_dispatch:
+
+  # Run when the generator script or workflow itself changes
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/scripts/generate_profile_stats.py"
+      - ".github/workflows/profile-stats.yml"
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate profile stats assets
+        id: generate
+        run: python .github/scripts/generate_profile_stats.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit and push updated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update profile stats assets [skip ci]"
+            git push
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunatillo — Python &amp; AI Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#09090B; --card:#121216; --card-2:#18181B; --border:#27272A;
+    --text:#FAFAFA; --muted:#A1A1AA; --violet:#8B5CF6; --violet-dark:#7C3AED;
+    --cyan:#06B6D4; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text); font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-size:14px; line-height:1.55; min-height:100vh; padding:40px 20px 100px;
+  }
+  .shell{max-width:940px;margin:0 auto}
+  .breadcrumb{
+    color:var(--muted); font-size:12.5px; letter-spacing:0.06em; margin-bottom:26px;
+    font-family:"JetBrains Mono",monospace;
+  }
+  .breadcrumb b{color:var(--text)}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  }
+  .pad-24{padding:24px}
+  /* ---------- 1. profile card ---------- */
+  .profile-card{padding:26px 28px; display:flex; gap:26px; align-items:flex-start}
+  .avatar-wrap{
+    position:relative; width:100px; height:100px; border-radius:50%;
+    border:3px solid transparent;
+    background:linear-gradient(var(--bg),var(--bg)) padding-box,
+                linear-gradient(135deg,var(--violet),var(--cyan)) border-box;
+    box-shadow:0 0 28px rgba(139,92,246,.35), 0 0 45px rgba(6,182,212,.18);
+    overflow:hidden; flex-shrink:0;
+  }
+  .avatar-wrap img{width:100%;height:100%;object-fit:cover;display:block;border-radius:47%}
+  .profile-body{flex:1}
+  .greet{color:var(--muted); font-size:13px; display:flex; gap:8px; align-items:center; margin-bottom:6px}
+  .name{font-size:27px; font-weight:800; letter-spacing:-0.02em; margin-bottom:4px}
+  .handle{color:var(--muted); font-size:14px; font-family:"JetBrains Mono",monospace; margin-bottom:10px}
+  .bio{color:var(--text); font-size:15px; margin-bottom:14px; max-width:620px}
+  .tags{display:flex; gap:8px; flex-wrap:wrap}
+  .pill{
+    display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px;
+    font-size:12.5px; font-weight:600; border:1px solid var(--border); background:var(--card-2); color:var(--text);
+  }
+  .pill.ai{background:rgba(6,182,212,.12); border-color:rgba(6,182,212,.35); color:var(--cyan)}
+  .pill.violet{background:rgba(139,92,246,.12); border-color:rgba(139,92,246,.35); color:var(--violet)}
+  .pill svg{width:13px;height:13px}
+  /* ---------- 2. social row ---------- */
+  .social{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:30px}
+  .social .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:8px 16px; border-radius:999px;
+    border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:13px;
+    font-weight:600; text-decoration:none; transition:all .2s
+  }
+  .social .btn svg{width:15px;height:15px; flex-shrink:0}
+  .social .btn:hover{background:var(--border); border-color:var(--violet); color:var(--violet)}
+  .social .btn:hover svg{color:var(--violet)}
+  /* ---------- 3. about me ---------- */
+  .about-head{display:flex; align-items:center; gap:12px; margin-bottom:16px}
+  .icon-box{
+    width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
+    background:rgba(139,92,246,.14); color:var(--violet); font-size:16px; flex-shrink:0
+  }
+  .about-head h2{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+  .about-body{color:var(--text);font-size:14.5px;margin-bottom:18px;max-width:640px}
+  .role-row{
+    width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;
+    border:1px solid var(--border);background:var(--card-2);margin:7px 0;text-decoration:none;color:inherit
+  }
+  .role-row:hover{border-color:var(--violet);background:#1e1e24}
+  .role-row .dot{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px var(--violet);flex-shrink:0}
+  .role-row span{font-weight:600;font-size:14px}
+  .role-row .tag{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:500}
+  /* ---------- 4. tech stack ---------- */
+  .stack-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .stack-head h2{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+  .stack-groups{display:flex;gap:16px;flex-wrap:wrap}
+  .stack-group{flex:1;min-width:240px}
+  .group-label{font-size:11px;letter-spacing:0.14em;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:10px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill-sm{
+    padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);
+    color:var(--text);font-size:12.5px;font-weight:600;text-decoration:none;transition:.2s
+  }
+  .pill-sm:hover{border-color:var(--violet);color:var(--violet)}
+  .pill-sm.ai{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.35);color:var(--cyan)}
+  .pill-sm.ai:hover{background:rgba(6,182,212,.22)}
+  /* ---------- 5. projects grid ---------- */
+  .projects-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .projects-head h2{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .proj-card{
+    border:1px solid var(--border);border-radius:14px;background:var(--card);overflow:hidden;display:flex;flex-direction:column
+  }
+  .proj-head{padding:16px 16px 10px;display:flex;justify-content:space-between;align-items:flex-start}
+  .icon-badge{
+    width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;
+    background:var(--card-2);border:1px solid var(--border);flex-shrink:0
+  }
+  .icon-badge.ai{background:rgba(6,182,212,.14);border-color:rgba(6,182,212,.35);color:var(--cyan)}
+  .ext-link{color:var(--muted);font-size:12px;text-decoration:none;border:1px solid var(--border);padding:2px 8px;border-radius:6px;transition:.2s}
+  .ext-link:hover{border-color:var(--violet);color:var(--violet)}
+  .proj-title{padding:0 16px 6px;font-size:16px;font-weight:700;letter-spacing:-0.01em}
+  .proj-desc{padding:0 16px 16px;color:var(--muted);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-orient:vertical;overflow:hidden}
+  .proj-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 16px;border-top:1px solid var(--border)}
+  .stack-pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card-2);color:var(--text)}
+  .stack-pill.ai{background:rgba(6,182,212,.14);border-color:rgba(6,182,212,.35);color:var(--cyan)}
+  .stars{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .stars svg{width:13px;height:13px;fill:var(--violet);color:var(--violet)}
+  /* ---------- 6. activity ---------- */
+  .activity-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .activity-head h2{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+  .activity-top{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+  .metrics-left{display:flex;gap:12px;min-width:260px}
+  .m-box{flex:1;border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--card)}
+  .m-box .val{font-size:21px;font-weight:800;letter-spacing:-0.02em}
+  .m-box .val.violet{color:var(--violet)} .m-box .val.cyan{color:var(--cyan)} .m-box .val.muted{color:var(--muted)}
+  .m-box .lab{font-size:11px;color:var(--muted);font-weight:600;margin-top:4px;letter-spacing:0.02em}
+  .activity-right{display:flex;flex-direction:column;gap:10px}
+  .grid-title{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+  .activity-grid{
+    display:grid;grid-template-columns:repeat(3,11px);gap:5px 4px;
+    border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--card-2)
+  }
+  .cell{width:11px;height:11px;border-radius:3px}
+  .cell.l0{background:transparent}
+  .cell.l1{background:#2A2A2C}
+  .cell.l2{background:var(--cyan)}
+  .cell.l3{background:var(--violet)}
+  .cell.l4{background:var(--violet-dark)}
+  .day-labels{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);
+    font-size:9px;color:var(--muted);font-weight:700;letter-spacing:0.6em;line-height:11px;
+    padding:10px 0}
+  .lang-bar{margin-top:4px}
+  .lang-bar .bar{height:10px;border-radius:5px;overflow:hidden;background:var(--card-2);border:1px solid var(--border);margin-bottom:10px}
+  .lang-bar .seg{height:100%;float:left}
+  .legend{display:flex;flex-wrap:wrap;gap:16px 24px}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:600}
+  .legend-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  /* ---------- 7. streak ---------- */
+  .streak-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .streak-head h2{font-size:18px;font-weight:700;letter-spacing:-0.01em}
+  .streak-blocks{display:flex;gap:16px}
+  .streak-block{flex:1;border-radius:14px;padding:22px 18px;color:#fff;display:flex;flex-direction:column;gap:8px}
+  .streak-block.current{background:linear-gradient(135deg,var(--violet),var(--violet-dark));box-shadow:0 0 30px rgba(139,92,246,.45)}
+  .streak-block.dark{background:var(--card-2);border:1px solid var(--border);color:var(--text)}
+  .streak-block.dark .val{color:var(--text)}
+  .streak-block.dark .lab{color:var(--muted)}
+  .val{font-size:30px;font-weight:800;letter-spacing:-0.03em}
+  .lab{font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+  /* ---------- 8. actions + footer ---------- */
+  .actions{display:flex;justify-content:center;gap:14px;margin:34px 0 10px}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:999px;
+    background:var(--violet);color:#fff;font-weight:700;font-size:14px;text-decoration:none;transition:.2s;box-shadow:0 0 20px rgba(139,92,246,.45)
+  }
+  .btn-primary:hover{background:var(--violet-dark)}
+  .btn-secondary{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:999px;
+    border:1px solid var(--border);background:var(--card-2);color:var(--text);font-weight:700;font-size:14px;text-decoration:none;transition:.2s
+  }
+  .btn-secondary:hover{border-color:var(--violet);color:var(--violet)}
+  .footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:18px;letter-spacing:0.02em}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- breadcrumb -->
+  <div class="breadcrumb"><b>Sunatillo2024</b> / README.md</div>
+
+  <!-- 1. top header & profile card -->
+  <div class="card pad-24 profile-card" id="profileCard">
+    <div class="avatar-wrap">
+      <img id="avatar" src="https://avatars.githubusercontent.com/u/171573809?v=4&s=240" alt="avatar">
+    </div>
+    <div class="profile-body">
+      <div class="greet">Hey there, <span>👋</span></div>
+      <div class="name">Sunatillo</div>
+      <div class="handle">@Sunatillo2024</div>
+      <div class="bio" id="bio">Python Backend Developer &middot; AI/LLM systems &middot; Bots &amp; automation</div>
+      <div class="tags">
+        <span class="pill"><svg viewBox="0 0 24 24"><path d="M21.707 4.293a1 1 0 0 0-1.414 0L15 6.586V19a1 1 0 0 1-1.107.897L13 19.414V11a1 1 0 0 0-2 0v8.414l-4.893-.544A1 1 0 0 1 5 19V6.586L8.707 2.293a1 1 0 0 0-1.414-1.414L3 5.414A1 1 0 0 0 3 6.586V19a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V6.586a1 1 0 0 0-.293-.707zM13 9a1 1 0 0 1 1 1v5a1 1 0 0 1-2 0v-5a1 1 0 0 1 1-1m-2 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg> Kyrgyzstan</span>
+        <span class="pill">Python</span>
+        <span class="pill ai">AI / LLM</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. social links row -->
+  <div class="social">
+    <a class="btn" href="https://github.com/Sunatillo2024" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2c-4 0-8 2.49-8 6.55 0 2.86 1.84 5.27 4.39 6.11.32.06.44-.16.44-.35l.12-.92c-1.73.38-2.1-.72-2.1-.72-.29-.72-.7-1.16-.7-1.16-.57-.39.04-.39.04-.39.65.04 1 .68 1 1.16.78 1.48 2.17 1.06 2.71.81.09-.64.35-1.07.64-1.33-1.56-.22-3.2-.78-3.2-3.48 0-.77.27-1.4.72-1.89-.07-.18-.32-.75.04-1.86 0 0 .6-.2 1.96.73a7.5 7.5 0 0 1 2.01-.55c.67-.14 1.41-.21 2.13-.21s1.46.07 2.13.21c.67.14 1.32.37 2.01.55 1.36-.93 1.96-.73 1.96-.73.36 1.11.11 1.68.04 1.86.45.49.72 1.12.72 1.89 0 2.7-1.64 3.26-3.2 3.48.23.23.43.58.43 1.17 0 .85 0 1.53 0 1.74 0 .19.11.41.44.34 2.27-1.15 2.55-4.02 6.11-4.02 6.11 0 0 .12-.41.44-.35C20.16 8.27 12 5.87 12 2"/></svg>
+      GitHub
+    </a>
+    <a class="btn" href="https://t.me/drf_2026" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5.54 1.91a13.2 13.2 0 0 0-4.39 1.53C.56 3.88-.15 5.39.38 6.73c.58 1.44 1.54 2.83 2.81 3.99l3.87 3.54c1.61 1.47 3.84 1.9 4.93.86l2.69-2.02c1.08-.81 1.34-1.12 1.34-2.36a1 1 0 0 0-.16-.64l-4.8-16.3a1 1 0 0 0-1.19-.88 1 1 0 0 0-.87.12 13.7 13.7 0 0 0-4.41 1.43zm11.26 4.59c-.22-.2-.48-.36-.77-.47a1 1 0 0 0-.66-.08c-.21.06-.39.18-.53.34l-7.27 7.86-1.81-3.96c-.19-.42-.6-.65-1.01-.53l-1.63.5-.52 1.62c-.08.26-.02.55.16.77l3.07 2.73c.25.22.55.33.87.3.54-.04.92-.33 1.09-.64l5.75-10.36c.35-.63.43-1.35.16-2.01a1 1 0 0 0-.28-.45z"/></svg>
+      Telegram
+    </a>
+    <a class="btn" href="https://sunatillo2024.github.io/Portfolio/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 12c0-2.43.87-4.71 2.34-6.42-.07-.16-.11-.34-.11-.53 0-.58.47-1.05 1.05-1.05h.22c1.16 0 2.11.94 2.11 2.1 0 .21.08.42.22.57.62.67 1.38 1.02 2.21 1.02.08 0 .16 0 .24-.01.63-.04 1.18-.39 1.51-.96.49-.83 1.49-1.37 2.58-1.37.62 0 1.23.09 1.82.25 1.08.29 1.87.84 2.28 1.6.05.09.07.19.07.3 0 .21-.08.42-.22.57-.91.98-2.09 1.58-3.42 1.58-.38 0-.74-.05-1.1-.14-.55-.14-1.07-.39-1.51-.74-.01-.01-.02-.01-.03-.02a1 1 0 0 0-.16-.07c-.16-.06-.33-.09-.5-.09-.39 0-.78.16-1.05.43-.47.46-.74 1.08-.74 1.77 0 .21.08.41.21.56.02.02.05.04.07.06.34.38.6.87.77 1.42.03.09.05.19.05.29 0 .11-.01.21-.02.32l.01.06c-.01.17-.02.33-.02.51 0 .24.04.46.11.67l-.02-.01c-1.14 1.04-1.87 2.59-1.87 4.31 0 2.01.78 3.89 2.1 5.27a1.05 1.05 0 0 0-1.05 1.05h-.22c-1.16 0-2.11-.94-2.11-2.1 0-.12-.04-.25-.11-.37-.62-.66-1.39-1.01-2.22-1.01-.07 0-.14.01-.22.01-.61.04-1.15.38-1.48.94-.48.82-1.47 1.36-2.57 1.36-.59 0-1.17-.08-1.74-.24-1.07-.29-1.86-.83-2.26-1.59a1 1 0 0 0-.14-.22 1 1 0 0 0-.21-.16c-.15-.07-.31-.1-.48-.1-.38 0-.77.15-1.04.42-.48.47-.75 1.1-.75 1.8 0 2.29 1.86 4.15 4.15 4.15s4.15-1.86 4.15-4.15c0-2.29-1.86-4.15-4.15-4.15zm14.41 0c0 2.29-1.86 4.15-4.15 4.15s-4.15-1.86-4.15-4.15 1.86-4.15 4.15-4.15 4.15 1.86 4.15 4.15"/></svg>
+      Portfolio
+    </a>
+    <a class="btn" href="mailto:sunatlohgafur1214@gmail.com">
+      <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M21.71 8.29a1 1 0 0 0-1.34-.14l-4.66 4.34a1 1 0 0 1-1.42 0l-4.66-4.34a1 1 0 0 0-1.34.14A1 1 0 0 0 3 9.18v5.62c0 .42.25.8.64.94l4.66 2.18a1 1 0 0 0 1.28 0l4.66-2.18c.39-.14.64-.52.64-.94V9.18c0-.42-.25-.8-.64-.94zm-7.46 5.4L12 14.29l-2.25-1.05V11c0-.58.47-1.05 1.05-1.05h.22c1.16 0 2.11.94 2.11 2.1v1.64z"/></svg>
+      Email
+    </a>
+  </div>
+
+  <!-- 3. about me card -->
+  <div class="card pad-24" style="margin-bottom:30px">
+    <div class="about-head">
+      <div class="icon-box">💬</div>
+      <h2>About me</h2>
+    </div>
+    <div class="about-body">
+      I'm <b>Sunatillo</b> — a <b>Python Backend Developer</b> focused on AI/LLM systems, REST backends and automation. I build production Python services with FastAPI/Django, integrate LLMs into real workflows, and create Telegram bots &amp; automation tools that actually ship.
+    </div>
+    <a class="role-row" href="https://github.com/Sunatillo2024?tab=repositories" target="_blank" rel="noopener">
+      <div class="dot"></div><span>AI &amp; LLM Engineer</span><span class="tag">LLMs · agents · tool use</span>
+    </a>
+    <a class="role-row" href="https://github.com/Sunatillo2024?tab=repositories" target="_blank" rel="noopener">
+      <div class="dot"></div><span>Python Backend Developer</span><span class="tag">FastAPI · Django · APIs</span>
+    </a>
+    <a class="role-row" href="https://github.com/Sunatillo2024?tab=repositories" target="_blank" rel="noopener">
+      <div class="dot"></div><span>Bots &amp; Automation Builder</span><span class="tag">Telegram · Aiogram · async</span>
+    </a>
+  </div>
+
+  <!-- 4. tech stack -->
+  <div class="card pad-24" style="margin-bottom:30px">
+    <div class="stack-head">
+      <div class="icon-box">🧰</div>
+      <h2>Tech stack</h2>
+    </div>
+    <div class="stack-groups">
+      <div class="stack-group">
+        <div class="group-label">MAIN</div>
+        <div class="pills">
+          <a class="pill-sm violet" href="https://python.org" target="_blank">Python</a>
+          <a class="pill-sm" href="https://fastapi.tiangolo.com" target="_blank">FastAPI / Django</a>
+          <a class="pill-sm ai" href="https://platform.openai.com" target="_blank">AI / LLMs</a>
+        </div>
+      </div>
+      <div class="stack-group">
+        <div class="group-label">TOOLS</div>
+        <div class="pills">
+          <a class="pill-sm" href="https://docker.com" target="_blank">Docker</a>
+          <a class="pill-sm" href="https://postgresql.org" target="_blank">PostgreSQL / Redis</a>
+          <a class="pill-sm" href="https://github.com/features/actions" target="_blank">GitHub Actions</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. projects grid -->
+  <div class="card pad-24" style="margin-bottom:30px">
+    <div class="projects-head">
+      <div class="icon-box">🚀</div>
+      <h2>Selected projects</h2>
+    </div>
+    <div class="grid" id="projectsGrid"></div>
+  </div>
+
+  <!-- 6. github activity -->
+  <div class="card pad-24" style="margin-bottom:30px">
+    <div class="activity-head">
+      <div class="icon-box">📊</div>
+      <h2>GitHub activity</h2>
+    </div>
+    <div class="activity-top">
+      <div class="metrics-left">
+        <div class="m-box"><div class="val violet" id="statStars">–</div><div class="lab">Stars earned</div></div>
+        <div class="m-box"><div class="val cyan" id="statContrib">–</div><div class="lab">Contributions this year</div></div>
+        <div class="m-box"><div class="val" id="statRepos">–</div><div class="lab">Public repos</div></div>
+        <div class="m-box"><div class="val muted" id="statFollowers">–</div><div class="lab">Followers</div></div>
+      </div>
+      <div class="activity-right">
+        <div class="grid-title">Last 21 days</div>
+        <div class="day-labels">S&nbsp;&nbsp;M&nbsp;&nbsp;T&nbsp;&nbsp;W&nbsp;&nbsp;T&nbsp;&nbsp;F&nbsp;&nbsp;S</div>
+        <div class="activity-grid" id="activityGrid"></div>
+      </div>
+    </div>
+    <div class="lang-bar">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:10px;letter-spacing:0.02em">Languages across my repositories</div>
+      <div class="bar" id="langBar"></div>
+      <div class="legend" id="langLegend"></div>
+    </div>
+  </div>
+
+  <!-- 7. streak -->
+  <div class="card pad-24" style="margin-bottom:34px">
+    <div class="streak-head">
+      <div class="icon-box">🔥</div>
+      <h2>Contribution streak</h2>
+    </div>
+    <div class="streak-blocks">
+      <div class="streak-block current">
+        <div class="val" id="streakCurrent">–</div>
+        <div class="lab">Current streak</div>
+      </div>
+      <div class="streak-block dark">
+        <div class="val" id="streakLongest">–</div>
+        <div class="lab">Longest this year</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. actions + footer -->
+  <div class="actions">
+    <a class="btn-primary" href="https://sunatillo2024.github.io/Portfolio/" target="_blank">My portfolio</a>
+    <a class="btn-secondary" href="https://github.com/Sunatillo2024?tab=repositories" target="_blank">All repositories</a>
+  </div>
+  <div class="footer">Profile stats refresh daily via GitHub Actions &middot; Python &amp; AI Developer &middot; Kyrgyzstan</div>
+
+</div>
+
+<script>
+const USER = "Sunatillo2024";
+const FALLBACK = {
+  stars: 0, repos: 38, followers: 7, contributions: 0,
+  langs: [
+    {name:"Python",share:67,color:"#8B5CF6"},
+    {name:"JavaScript",share:11,color:"#3A3A3C"},
+    {name:"HTML",share:9,color:"#2A2A2C"},
+    {name:"CSS",share:5,color:"#3A3A3C"},
+    {name:"Dockerfile",share:6,color:"#4A4A4C"},
+    {name:"Shell",share:3,color:"#5A5A5C"}
+  ],
+  projects: [
+    {key:"LevelUpAi",title:"LevelUp AI",desc:"Autonomous AI agent platform with LLM tool use, memory and task orchestration.",stack:"AI Agent",ai:true,icon:"🤖"},
+    {key:"Sunatillo-dev_ai",title:"dev_ai",desc:"AI-powered developer toolkit: code generation, review and refactoring assistants.",stack:"Python",ai:false,icon:"🛠️"},
+    {key:"BrendX_CRM",title:"BrendX CRM",desc:"Multi-store retail CRM/POS backend: inventory, sales, roles and reporting.",stack:"Django",ai:false,icon:"🏪"},
+    {key:"Reyadom_TG_bot",title:"Reyadom",desc:"Async Telegram platform with profiles, discovery and premium features.",stack:"Telegram Bot",ai:true,icon:"📱"},
+    {key:"Caffe_Post_Crm",title:"Caffe Post",desc:"Cafe retail backend API: orders, payments and inventory management.",stack:"FastAPI",ai:false,icon:"☕"},
+    {key:"Portfolio",title:"Portfolio",desc:"Personal developer portfolio with project showcase and automation.",stack:"Python",ai:false,icon:"💼"},
+  ]
+};
+
+function fmt(n){return n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,"")+"k":n}
+
+async function load(){
+  let user, repos;
+  try{ user = await (await fetch(`https://api.github.com/users/${USER}`,{cache:"no-store"})).json(); }catch(e){console.warn("user fetch failed",e)}
+  try{ repos = await (await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&type=public&sort=updated`,{cache:"no-store"})).json(); }catch(e){console.warn("repos fetch failed",e)}
+
+  const starsTotal = repos?repos.reduce((s,r)=>s+(r.stargazers_count||0),0):FALLBACK.stars;
+  const reposCount = repos?repos.length:FALLBACK.repos;
+  const followers = user?user.followers:FALLBACK.followers;
+  document.getElementById("statStars").textContent = fmt(starsTotal);
+  document.getElementById("statRepos").textContent = fmt(reposCount);
+  document.getElementById("statFollowers").textContent = fmt(followers);
+  if(user){document.getElementById("bio").textContent = (user.bio||FALLBACK.projects[0].desc).slice(0,160); document.getElementById("avatar").src = user.avatar_url+"&s=240"; document.querySelector(".name").textContent = user.name||"Sunatillo"; document.querySelector(".handle").textContent = "@"+user.login}
+
+  const byRepo = new Map(repos?repos.map(r=>[r.name,r]):[]);
+  const grid = document.getElementById("projectsGrid");
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start21 = new Date(today); start21.setDate(today.getDate()-20);
+  const buckets = {};
+  for(let i=0;i<=20;i++){const d=new Date(start21);d.setDate(start21.getDate()+i);buckets[d.toISOString().slice(0,10)]=0}
+  let contrib=0;
+  if(repos){
+    for(const r of repos){
+      const u=r.updated_at; if(!u)continue;
+      const d0=u.slice(0,10);
+      if(buckets[d0]!==undefined){buckets[d0]++;contrib++}
+    }
+  }
+  document.getElementById("statContrib").textContent = fmt(contrib);
+
+  const container = document.createDocumentFragment();
+  FALLBACK.projects.forEach(p=>{
+    const repo = byRepo.get(p.key);
+    const stars = repo?repo.stargazers_count:0;
+    const card = document.createElement("div");
+    card.className="proj-card";
+    card.innerHTML = `
+      <div class="proj-head">
+        <div class="icon-badge ${p.ai?'ai':''}" title="${p.title}">${p.icon}</div>
+        <a class="ext-link" href="https://github.com/${USER}/${p.key}" target="_blank" rel="noopener">↗</a>
+      </div>
+      <div class="proj-title"><a href="https://github.com/${USER}/${p.key}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${p.title}</a></div>
+      <div class="proj-desc">${p.desc}</div>
+      <div class="proj-foot">
+        <span class="stack-pill ${p.ai?'ai':''}">${p.stack}</span>
+        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-7.416-3.967-7.417 3.967 1.481-8.279-6.064-5.828 8.332-1.151z"/></svg> ${fmt(stars)}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+  grid.appendChild(container);
+
+  const tier = c=> c<=0?"l0": c<=2?"l1": c<=5?"l2": c<=9?"l3":"l4";
+  const ag = document.getElementById("activityGrid");
+  const days = ["S","M","T","W","T","F","S"];
+  for(let i=0;i<21;i++){
+    const d=new Date(start21); d.setDate(start21.getDate()+i);
+    const iso=d.toISOString().slice(0,10);
+    const c=buckets[iso]||0;
+    const cell=document.createElement("div"); cell.className="cell "+tier(c); cell.title=`${iso}: ${c} contribution${c!==1?'s':''}`; ag.appendChild(cell);
+  }
+  // streak: consecutive active days ending today
+  let cur=0; for(let i=0;i<21;i++){const d=new Date(today);d.setDate(today.getDate()-i);if((buckets[d.toISOString().slice(0,10)]||0)>0)cur++;else break}
+  let longest=0,run=0; const dates=Object.keys(buckets).sort();
+  for(const iso of dates){const c=buckets[iso]; if(c>0){run++;longest=Math.max(longest,run)} else run=0}
+  document.getElementById("streakCurrent").textContent = cur||"–";
+  document.getElementById("streakLongest").textContent = longest||"–";
+
+  // language bar
+  const bar=document.getElementById("langBar"); const legend=document.getElementById("langLegend");
+  const langs=FALLBACK.langs; let total=0; langs.forEach(l=>total+=l.share);
+  let rest=100-total; langs[0].share+=rest;
+  let x=0; langs.forEach(l=>{
+    const seg=document.createElement("div"); seg.className="seg"; seg.style.width=(l.share/total*100)+"%"; seg.style.background=l.color; bar.appendChild(seg);
+    const item=document.createElement("div"); item.className="legend-item";
+    item.innerHTML=`<div class="dot" style="background:${l.color}"></div>${l.name}&nbsp;<span style="opacity:.7">${l.share}%</span>`; legend.appendChild(item);
+  });
+}
+load();
+</script>
+</body>
+</html>
